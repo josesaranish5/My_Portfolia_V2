@@ -99,34 +99,47 @@ def send_email_via_config(subject, plain_text, html_content, reply_to=None):
     msg.attach(part_text)
     msg.attach(part_html)
 
-    try:
-        if use_ssl or smtp_port == 465:
-            context = ssl.create_default_context()
-            with IPv4SMTP_SSL(smtp_host, smtp_port, context=context, timeout=timeout) as server:
-                if smtp_user and smtp_pass:
-                    server.login(smtp_user, smtp_pass)
-                server.sendmail(smtp_user, [receiver_email], msg.as_string())
-        else:
-            with IPv4SMTP(smtp_host, smtp_port, timeout=timeout) as server:
-                server.ehlo()
-                if use_tls or smtp_port == 587:
-                    context = ssl.create_default_context()
-                    server.starttls(context=context)
-                    server.ehlo()
-                if smtp_user and smtp_pass:
-                    server.login(smtp_user, smtp_pass)
-                server.sendmail(smtp_user, [receiver_email], msg.as_string())
+    def send_via_ssl(port):
+        context = ssl.create_default_context()
+        with IPv4SMTP_SSL(smtp_host, port, context=context, timeout=timeout) as server:
+            if smtp_user and smtp_pass:
+                server.login(smtp_user, smtp_pass)
+            server.sendmail(smtp_user, [receiver_email], msg.as_string())
 
-        logger.info(f"Email '{subject}' successfully sent to {receiver_email}")
-        return True, None
-    except smtplib.SMTPAuthenticationError as e:
-        err_msg = f"SMTP Authentication Error: {e}"
-        logger.error(err_msg)
-        return False, err_msg
-    except Exception as e:
-        err_msg = f"SMTP Error sending email: {e}"
-        logger.error(err_msg)
-        return False, err_msg
+    def send_via_tls(port):
+        context = ssl.create_default_context()
+        with IPv4SMTP(smtp_host, port, timeout=timeout) as server:
+            server.ehlo()
+            server.starttls(context=context)
+            server.ehlo()
+            if smtp_user and smtp_pass:
+                server.login(smtp_user, smtp_pass)
+            server.sendmail(smtp_user, [receiver_email], msg.as_string())
+
+    # Build prioritized connection attempts (Primary first, then fallback)
+    if use_tls or smtp_port == 587:
+        attempts = [('587 (STARTTLS)', lambda: send_via_tls(587)), ('465 (SSL)', lambda: send_via_ssl(465))]
+    else:
+        attempts = [('465 (SSL)', lambda: send_via_ssl(465)), ('587 (STARTTLS)', lambda: send_via_tls(587))]
+
+    errors = []
+    for mode, method in attempts:
+        try:
+            method()
+            logger.info(f"Email '{subject}' successfully dispatched to {receiver_email} via {mode}")
+            return True, None
+        except smtplib.SMTPAuthenticationError as e:
+            err_msg = f"SMTP Authentication Error: {e}"
+            logger.error(err_msg)
+            # Authentication failure won't change with a different port
+            return False, err_msg
+        except Exception as e:
+            errors.append(f"{mode}: {e}")
+            logger.warning(f"SMTP attempt via {mode} failed: {e}")
+
+    final_err = "; ".join(errors)
+    logger.error(f"All SMTP dispatch attempts failed: {final_err}")
+    return False, final_err
 
 
 def send_contact_email(name, contact_type, detail, email, subject, message):
