@@ -284,3 +284,25 @@ Submitted At: {timestamp}
 
     reply_to = email.strip() if (email and '@' in email) else None
     return send_email_via_config(email_subject, plain_text, html_content, reply_to=reply_to)
+
+
+def send_contact_email_async(name, contact_type, detail, email, subject, message):
+    """Dispatches contact form notification email in a background daemon thread."""
+    import threading
+    t = threading.Thread(
+        target=send_contact_email,
+        args=(name, contact_type, detail, email, subject, message),
+        daemon=True
+    )
+    t.start()
+
+
+def send_hire_email_async(name, company, phone, email, job_title):
+    """Dispatches hire inquiry notification email in a background daemon thread."""
+    import threading
+    t = threading.Thread(
+        target=send_hire_email,
+        args=(name, company, phone, email, job_title),
+        daemon=True
+    )
+    t.start()

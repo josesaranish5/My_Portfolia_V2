@@ -17,7 +17,7 @@ from .serializers import (
     ExperienceSerializer, ContactInformationSerializer, ContactMessageSerializer,
     HireInquirySerializer, SocialLinkSerializer, WebsiteSettingsSerializer
 )
-from .email_service import send_contact_email, send_hire_email
+from .email_service import send_contact_email_async, send_hire_email_async
 
 # ==========================================
 # PUBLIC READ-ONLY VIEWS
@@ -195,8 +195,8 @@ class ContactSubmitView(APIView):
             else:
                 contact_detail = email
 
-            # Send Email via Django Email API Server
-            email_sent, email_err = send_contact_email(
+            # Send Email Asynchronously in background thread (never blocks the HTTP response)
+            send_contact_email_async(
                 name=message.full_name,
                 contact_type=message.contact_type,
                 detail=contact_detail,
@@ -208,7 +208,6 @@ class ContactSubmitView(APIView):
             return Response({
                 'success': True,
                 'message': 'Thank you! Your message has been sent successfully.',
-                'email_dispatched': email_sent,
                 'data': ContactMessageSerializer(message).data
             }, status=status.HTTP_201_CREATED)
 
@@ -248,8 +247,8 @@ class HireSubmitView(APIView):
         if serializer.is_valid():
             inquiry = serializer.save()
 
-            # Send Email via Django Email API Server
-            email_sent, email_err = send_hire_email(
+            # Send Email Asynchronously in background thread (never blocks the HTTP response)
+            send_hire_email_async(
                 name=inquiry.name,
                 company=inquiry.company,
                 phone=inquiry.phone,
@@ -260,7 +259,6 @@ class HireSubmitView(APIView):
             return Response({
                 'success': True,
                 'message': 'Thank you for your inquiry! Your request has been sent to Jose Saranish.',
-                'email_dispatched': email_sent,
                 'data': HireInquirySerializer(inquiry).data
             }, status=status.HTTP_201_CREATED)
 
