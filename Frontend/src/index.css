@@ -1,0 +1,196 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #443199;
+  --color-secondary: #792CA2;
+  --color-accent: #C13383;
+  --color-highlight: #E05454;
+  --color-dark-bg: #0F0F1A;
+  --color-card-bg: #171726;
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #B8B8C5;
+
+  --font-sans: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-delayed: float-delayed 8s ease-in-out infinite;
+  --animate-pulse-slow: pulse-slow 12s ease-in-out infinite;
+  --animate-pulse-slower: pulse-slower 15s ease-in-out infinite;
+  --animate-gradient-x: gradient-x 15s ease infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-15px) rotate(3deg); }
+  }
+  @keyframes float-delayed {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(-3deg); }
+  }
+  @keyframes pulse-slow {
+    0%, 100% { transform: scale(1) translate(0px, 0px); opacity: 0.35; }
+    33% { transform: scale(1.1) translate(30px, -50px); opacity: 0.5; }
+    66% { transform: scale(0.95) translate(-20px, 20px); opacity: 0.3; }
+  }
+  @keyframes pulse-slower {
+    0%, 100% { transform: scale(1.1) translate(0px, 0px); opacity: 0.3; }
+    50% { transform: scale(0.9) translate(-40px, 40px); opacity: 0.45; }
+  }
+  @keyframes gradient-x {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+}
+
+/* Base Styles */
+html {
+  scroll-behavior: smooth;
+  background-color: #0F0F1A;
+  color: #FFFFFF;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Hide default cursor on desktop to support CustomCursor */
+@media (pointer: fine) {
+  html, body, a, button, input, textarea, select, [role="button"] {
+    cursor: none !important;
+  }
+}
+
+
+/* Glassmorphism Styles */
+.glass-navbar {
+  background: rgba(15, 15, 26, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(68, 49, 153, 0.15);
+}
+
+.glass-card {
+  background: rgba(23, 23, 38, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(121, 44, 162, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+  border-color: rgba(193, 51, 131, 0.4);
+  box-shadow: 0 10px 40px 0 rgba(121, 44, 162, 0.2);
+  transform: translateY(-4px);
+}
+
+.glass-input {
+  background: rgba(15, 15, 26, 0.5);
+  border: 1px solid rgba(68, 49, 153, 0.3);
+  color: #FFFFFF;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: all 0.3s ease;
+}
+
+.glass-input:focus {
+  border-color: rgba(193, 51, 131, 0.8);
+  box-shadow: 0 0 15px rgba(121, 44, 162, 0.3);
+  outline: none;
+}
+
+/* Custom Gradients */
+.text-gradient {
+  background: linear-gradient(
+    135deg,
+    #443199,
+    #792CA2,
+    #C13383,
+    #E05454
+  );
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-x 10s ease infinite;
+}
+
+.bg-gradient-primary {
+  background: linear-gradient(
+    135deg,
+    #443199,
+    #792CA2,
+    #C13383,
+    #E05454
+  );
+  background-size: 300% 300%;
+  animation: gradient-x 10s ease infinite;
+}
+
+.glow-effect {
+  position: relative;
+}
+
+.glow-effect::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(
+    135deg,
+    #443199,
+    #792CA2,
+    #C13383,
+    #E05454
+  );
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  filter: blur(10px);
+}
+
+.glow-effect:hover::after {
+  opacity: 0.8;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0F0F1A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #443199, #792CA2);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #792CA2, #C13383);
+}
+
+/* Progress bar indicator */
+.progress-bar-container {
+  height: 3px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(0,0,0,0.1);
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #443199, #792CA2, #C13383, #E05454);
+  width: 0%;
+  transition: width 0.1s ease-out;
+}

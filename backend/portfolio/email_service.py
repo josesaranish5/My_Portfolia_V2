@@ -1,0 +1,234 @@
+import smtplib
+import ssl
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from email.utils import formataddr
+from datetime import datetime
+import pytz
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+def get_formatted_timestamp():
+    """Returns the current timestamp formatted in Asia/Kolkata timezone."""
+    kolkata_tz = pytz.timezone('Asia/Kolkata')
+    now = datetime.now(kolkata_tz)
+    return now.strftime('%A, %B %d, %Y, %I:%M:%S %p %Z')
+
+
+def send_email_via_config(subject, plain_text, html_content, reply_to=None):
+    """
+    Sends an email using the single EmailServerConfig record in the database.
+    Returns (success: bool, error_message: str or None).
+    """
+    from .models import EmailServerConfig
+
+    config = EmailServerConfig.objects.first()
+    if not config:
+        err = "No Email API Server configuration found in database."
+        logger.warning(err)
+        return False, err
+
+    if not config.is_active:
+        err = "Email API Server is currently marked inactive in settings."
+        logger.info(err)
+        return False, err
+
+    smtp_host = config.smtp_host.strip()
+    smtp_port = config.smtp_port
+    smtp_user = config.smtp_user.strip()
+    smtp_pass = config.smtp_password.replace(" ", "").strip()
+    receiver_email = config.receiver_email.strip()
+    sender_name = (config.sender_display_name or 'Jose Saranish Portfolio').strip()
+    use_ssl = config.use_ssl
+    use_tls = config.use_tls
+    timeout = config.timeout or 15
+
+    # Prepare MIME Message
+    msg = MIMEMultipart('alternative')
+    msg['Subject'] = subject
+    msg['From'] = formataddr((sender_name, smtp_user))
+    msg['To'] = receiver_email
+    if reply_to and '@' in reply_to:
+        msg['Reply-To'] = reply_to.strip()
+    else:
+        msg['Reply-To'] = smtp_user
+
+    part_text = MIMEText(plain_text, 'plain', 'utf-8')
+    part_html = MIMEText(html_content, 'html', 'utf-8')
+    msg.attach(part_text)
+    msg.attach(part_html)
+
+    try:
+        if use_ssl or smtp_port == 465:
+            context = ssl.create_default_context()
+            with smtplib.SMTP_SSL(smtp_host, smtp_port, context=context, timeout=timeout) as server:
+                if smtp_user and smtp_pass:
+                    server.login(smtp_user, smtp_pass)
+                server.sendmail(smtp_user, [receiver_email], msg.as_string())
+        else:
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=timeout) as server:
+                server.ehlo()
+                if use_tls or smtp_port == 587:
+                    context = ssl.create_default_context()
+                    server.starttls(context=context)
+                    server.ehlo()
+                if smtp_user and smtp_pass:
+                    server.login(smtp_user, smtp_pass)
+                server.sendmail(smtp_user, [receiver_email], msg.as_string())
+
+        logger.info(f"Email '{subject}' successfully sent to {receiver_email}")
+        return True, None
+    except smtplib.SMTPAuthenticationError as e:
+        err_msg = f"SMTP Authentication Error: {e}"
+        logger.error(err_msg)
+        return False, err_msg
+    except Exception as e:
+        err_msg = f"SMTP Error sending email: {e}"
+        logger.error(err_msg)
+        return False, err_msg
+
+
+def send_contact_email(name, contact_type, detail, email, subject, message):
+    """
+    Constructs and sends an email notification for a new Contact Form submission.
+    """
+    from .models import EmailServerConfig
+    config = EmailServerConfig.objects.first()
+    smtp_user = config.smtp_user if config else 'Email Server'
+    receiver_email = config.receiver_email if config else 'Portfolio Admin'
+
+    timestamp = get_formatted_timestamp()
+    email_subject = f"Portfolio Contact Form - {subject.strip()}"
+
+    html_content = f"""
+    <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #0f0f1a; border: 1px solid #2a2a40; border-radius: 16px; overflow: hidden; color: #e2e8f0;">
+      <div style="background: linear-gradient(135deg, #443199, #792CA2, #C13383); padding: 24px 32px; text-align: center;">
+        <h2 style="color: #ffffff; margin: 0; font-size: 22px; letter-spacing: 1px;">📧 New Contact Form Submission</h2>
+        <p style="color: #e0e0ff; margin: 6px 0 0 0; font-size: 13px;">Received via Jose Saranish Portfolio</p>
+      </div>
+      
+      <div style="padding: 32px;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <tr>
+            <td style="padding: 10px 0; font-size: 13px; color: #94a3b8; font-weight: bold; width: 140px;">FULL NAME:</td>
+            <td style="padding: 10px 0; font-size: 15px; color: #ffffff; font-weight: 600;">{name.strip()}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; font-size: 13px; color: #94a3b8; font-weight: bold;">CONTACT TYPE:</td>
+            <td style="padding: 10px 0; font-size: 14px; color: #c13383; font-weight: 700;">{contact_type}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; font-size: 13px; color: #94a3b8; font-weight: bold;">SUBMITTED DETAIL:</td>
+            <td style="padding: 10px 0; font-size: 15px; color: #38bdf8; font-family: monospace; font-weight: 600;">{detail}</td>
+          </tr>
+          {f'''<tr>
+            <td style="padding: 10px 0; font-size: 13px; color: #94a3b8; font-weight: bold;">VISITOR EMAIL:</td>
+            <td style="padding: 10px 0; font-size: 14px; color: #e2e8f0;">{email.strip()}</td>
+          </tr>''' if email else ''}
+          <tr>
+            <td style="padding: 10px 0; font-size: 13px; color: #94a3b8; font-weight: bold;">SUBJECT:</td>
+            <td style="padding: 10px 0; font-size: 15px; color: #ffffff; font-weight: 600;">{subject.strip()}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; font-size: 13px; color: #94a3b8; font-weight: bold;">SUBMITTED AT:</td>
+            <td style="padding: 10px 0; font-size: 13px; color: #64748b;">{timestamp}</td>
+          </tr>
+        </table>
+
+        <div style="margin-top: 24px; padding: 20px; background-color: #161628; border-left: 4px solid #792CA2; border-radius: 8px;">
+          <h4 style="margin: 0 0 10px 0; color: #a855f7; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Message Content</h4>
+          <p style="margin: 0; color: #f1f5f9; font-size: 14px; line-height: 1.6; white-space: pre-line;">{message.strip()}</p>
+        </div>
+      </div>
+
+      <div style="background-color: #0a0a14; padding: 16px 32px; border-top: 1px solid #1e1e30; text-align: center; font-size: 11px; color: #64748b;">
+        Sent via Django Email API Server ({smtp_user}) to {receiver_email}
+      </div>
+    </div>
+    """
+
+    plain_text = f"""New Contact Form Submission
+
+Full Name: {name.strip()}
+Contact Type: {contact_type}
+Submitted Detail: {detail}
+{f'Visitor Email: {email.strip()}' if email else ''}
+Subject: {subject.strip()}
+Submitted At: {timestamp}
+
+Message:
+{message.strip()}
+"""
+
+    reply_to = email.strip() if (email and '@' in email) else None
+    return send_email_via_config(email_subject, plain_text, html_content, reply_to=reply_to)
+
+
+def send_hire_email(name, company, phone, email, job_title):
+    """
+    Constructs and sends an email notification for a new Hire Me Inquiry.
+    """
+    from .models import EmailServerConfig
+    config = EmailServerConfig.objects.first()
+    smtp_user = config.smtp_user if config else 'Email Server'
+    receiver_email = config.receiver_email if config else 'Portfolio Admin'
+
+    timestamp = get_formatted_timestamp()
+    email_subject = f"Portfolio Hire Me Request - {job_title.strip()}"
+
+    html_content = f"""
+    <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #0f0f1a; border: 1px solid #2a2a40; border-radius: 16px; overflow: hidden; color: #e2e8f0;">
+      <div style="background: linear-gradient(135deg, #10B981, #059669, #047857); padding: 24px 32px; text-align: center;">
+        <h2 style="color: #ffffff; margin: 0; font-size: 22px; letter-spacing: 1px;">💼 New Hire Me Inquiry</h2>
+        <p style="color: #d1fae5; margin: 6px 0 0 0; font-size: 13px;">Received via Jose Saranish Portfolio (Hire Me Popup)</p>
+      </div>
+      
+      <div style="padding: 32px;">
+        <table style="width: 100%; border-collapse: collapse;">
+          <tr>
+            <td style="padding: 10px 0; font-size: 13px; color: #94a3b8; font-weight: bold; width: 140px;">CANDIDATE / NAME:</td>
+            <td style="padding: 10px 0; font-size: 15px; color: #ffffff; font-weight: 700;">{name.strip()}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; font-size: 13px; color: #94a3b8; font-weight: bold;">COMPANY NAME:</td>
+            <td style="padding: 10px 0; font-size: 15px; color: #34d399; font-weight: 600;">{company.strip()}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; font-size: 13px; color: #94a3b8; font-weight: bold;">JOB TITLE:</td>
+            <td style="padding: 10px 0; font-size: 15px; color: #f472b6; font-weight: 600;">{job_title.strip()}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; font-size: 13px; color: #94a3b8; font-weight: bold;">PHONE NO:</td>
+            <td style="padding: 10px 0; font-size: 14px; color: #38bdf8; font-family: monospace;">{phone.strip()}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; font-size: 13px; color: #94a3b8; font-weight: bold;">MAIL ID:</td>
+            <td style="padding: 10px 0; font-size: 14px; color: #60a5fa;"><a href="mailto:{email.strip()}" style="color: #60a5fa; text-decoration: none;">{email.strip()}</a></td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; font-size: 13px; color: #94a3b8; font-weight: bold;">SUBMITTED AT:</td>
+            <td style="padding: 10px 0; font-size: 13px; color: #64748b;">{timestamp}</td>
+          </tr>
+        </table>
+      </div>
+
+      <div style="background-color: #0a0a14; padding: 16px 32px; border-top: 1px solid #1e1e30; text-align: center; font-size: 11px; color: #64748b;">
+        Sent via Django Email API Server ({smtp_user}) to {receiver_email}
+      </div>
+    </div>
+    """
+
+    plain_text = f"""New Hire Me Inquiry
+
+Name: {name.strip()}
+Company Name: {company.strip()}
+Job Title: {job_title.strip()}
+Phone No: {phone.strip()}
+Mail Id: {email.strip()}
+Submitted At: {timestamp}
+"""
+
+    reply_to = email.strip() if (email and '@' in email) else None
+    return send_email_via_config(email_subject, plain_text, html_content, reply_to=reply_to)
