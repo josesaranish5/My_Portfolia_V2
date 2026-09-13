@@ -1,5 +1,6 @@
 import smtplib
 import ssl
+import socket
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr
@@ -8,6 +9,44 @@ import pytz
 import logging
 
 logger = logging.getLogger(__name__)
+
+
+class IPv4SMTP(smtplib.SMTP):
+    """SMTP subclass that forces IPv4 connections to prevent network unreachable errors on cloud hosts like Render."""
+    def _get_socket(self, host, port, timeout):
+        addr_info = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
+        last_err = None
+        for res in addr_info:
+            af, socktype, proto, canonname, sa = res
+            try:
+                raw_sock = socket.socket(af, socktype, proto)
+                raw_sock.settimeout(timeout)
+                raw_sock.connect(sa)
+                return raw_sock
+            except Exception as e:
+                last_err = e
+        if last_err:
+            raise last_err
+        raise socket.error(f"Could not connect via IPv4 to {host}:{port}")
+
+
+class IPv4SMTP_SSL(smtplib.SMTP_SSL):
+    """SMTP_SSL subclass that forces IPv4 connections to prevent network unreachable errors on cloud hosts like Render."""
+    def _get_socket(self, host, port, timeout):
+        addr_info = socket.getaddrinfo(host, port, socket.AF_INET, socket.SOCK_STREAM)
+        last_err = None
+        for res in addr_info:
+            af, socktype, proto, canonname, sa = res
+            try:
+                raw_sock = socket.socket(af, socktype, proto)
+                raw_sock.settimeout(timeout)
+                raw_sock.connect(sa)
+                return self.context.wrap_socket(raw_sock, server_hostname=self._host)
+            except Exception as e:
+                last_err = e
+        if last_err:
+            raise last_err
+        raise socket.error(f"Could not connect via IPv4 SSL to {host}:{port}")
 
 
 def get_formatted_timestamp():
@@ -63,12 +102,12 @@ def send_email_via_config(subject, plain_text, html_content, reply_to=None):
     try:
         if use_ssl or smtp_port == 465:
             context = ssl.create_default_context()
-            with smtplib.SMTP_SSL(smtp_host, smtp_port, context=context, timeout=timeout) as server:
+            with IPv4SMTP_SSL(smtp_host, smtp_port, context=context, timeout=timeout) as server:
                 if smtp_user and smtp_pass:
                     server.login(smtp_user, smtp_pass)
                 server.sendmail(smtp_user, [receiver_email], msg.as_string())
         else:
-            with smtplib.SMTP(smtp_host, smtp_port, timeout=timeout) as server:
+            with IPv4SMTP(smtp_host, smtp_port, timeout=timeout) as server:
                 server.ehlo()
                 if use_tls or smtp_port == 587:
                     context = ssl.create_default_context()
