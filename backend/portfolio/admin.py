@@ -279,17 +279,22 @@ class WebsiteSettingsAdmin(admin.ModelAdmin):
 @admin.register(EmailServerConfig)
 class EmailServerConfigAdmin(admin.ModelAdmin):
     list_display = (
-        'smtp_host', 'smtp_port', 'use_ssl', 'use_tls',
+        'provider', 'smtp_host', 'smtp_port', 'use_ssl', 'use_tls',
         'smtp_user', 'receiver_email', 'is_active', 'updated_at'
     )
+    list_filter = ('provider', 'is_active')
     fieldsets = (
-        ('SMTP Server Configuration', {
-            'fields': ('smtp_host', 'smtp_port', 'use_ssl', 'use_tls', 'timeout', 'is_active'),
+        ('Sending Protocol & Provider Selection', {
+            'fields': ('provider', 'api_key', 'is_active'),
+            'description': 'Choose Standard SMTP, or Resend / Brevo API over HTTPS (Port 443) which works seamlessly on free cloud hosts like Render.'
+        }),
+        ('SMTP Server Settings (For Standard SMTP)', {
+            'fields': ('smtp_host', 'smtp_port', 'use_ssl', 'use_tls', 'timeout'),
             'description': 'Configure SMTP host, port, and SSL/STARTTLS encryption protocols.'
         }),
         ('Authentication & Identity', {
             'fields': ('smtp_user', 'smtp_password', 'sender_display_name'),
-            'description': 'Configure SMTP login credentials and outgoing sender display name.'
+            'description': 'Configure login credentials/app password and outgoing sender display name.'
         }),
         ('Destination Settings', {
             'fields': ('receiver_email',),

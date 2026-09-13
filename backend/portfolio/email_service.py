@@ -56,9 +56,76 @@ def get_formatted_timestamp():
     return now.strftime('%A, %B %d, %Y, %I:%M:%S %p %Z')
 
 
+def send_via_resend_api(api_key, sender_email, sender_name, receiver_email, subject, html_content, plain_text, reply_to=None):
+    """Sends email via Resend REST API over standard HTTPS port 443 (100% Render compatible)."""
+    import json
+    import urllib.request
+    
+    url = "https://api.resend.com/emails"
+    headers = {
+        "Authorization": f"Bearer {api_key.strip()}",
+        "Content-Type": "application/json",
+        "User-Agent": "Django-Portfolio/1.0"
+    }
+    # Resend default free onboarding sender
+    from_address = f"{sender_name} <onboarding@resend.dev>" if ("@" not in sender_email or "gmail.com" in sender_email.lower()) else f"{sender_name} <{sender_email}>"
+    payload = {
+        "from": from_address,
+        "to": [receiver_email.strip()],
+        "subject": subject,
+        "html": html_content,
+        "text": plain_text
+    }
+    if reply_to and '@' in reply_to:
+        payload["reply_to"] = reply_to.strip()
+
+    data = json.dumps(payload).encode('utf-8')
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=10) as response:
+            return True, None
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode('utf-8') if e.fp else str(e)
+        logger.error(f"Resend API Error ({e.code}): {err_body}")
+        return False, f"Resend API Error ({e.code}): {err_body}"
+
+
+def send_via_brevo_api(api_key, sender_email, sender_name, receiver_email, subject, html_content, plain_text, reply_to=None):
+    """Sends email via Brevo/Sendinblue REST API over standard HTTPS port 443 (100% Render compatible)."""
+    import json
+    import urllib.request
+
+    url = "https://api.brevo.com/v3/smtp/email"
+    headers = {
+        "api-key": api_key.strip(),
+        "Content-Type": "application/json",
+        "User-Agent": "Django-Portfolio/1.0"
+    }
+    payload = {
+        "sender": {"name": sender_name, "email": sender_email.strip()},
+        "to": [{"email": receiver_email.strip()}],
+        "subject": subject,
+        "htmlContent": html_content,
+        "textContent": plain_text
+    }
+    if reply_to and '@' in reply_to:
+        payload["replyTo"] = {"email": reply_to.strip()}
+
+    data = json.dumps(payload).encode('utf-8')
+    req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=10) as response:
+            return True, None
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode('utf-8') if e.fp else str(e)
+        logger.error(f"Brevo API Error ({e.code}): {err_body}")
+        return False, f"Brevo API Error ({e.code}): {err_body}"
+
+
 def send_email_via_config(subject, plain_text, html_content, reply_to=None):
     """
     Sends an email using the single EmailServerConfig record in the database.
+    Supports Standard SMTP as well as Resend / Brevo HTTPS APIs (Port 443).
     Returns (success: bool, error_message: str or None).
     """
     from .models import EmailServerConfig
@@ -74,17 +141,40 @@ def send_email_via_config(subject, plain_text, html_content, reply_to=None):
         logger.info(err)
         return False, err
 
-    smtp_host = config.smtp_host.strip()
-    smtp_port = config.smtp_port
-    smtp_user = config.smtp_user.strip()
-    smtp_pass = config.smtp_password.replace(" ", "").strip()
+    provider = (config.provider or 'SMTP').strip()
+    api_key = (config.api_key or '').strip()
     receiver_email = config.receiver_email.strip()
     sender_name = (config.sender_display_name or 'Jose Saranish Portfolio').strip()
+    smtp_user = config.smtp_user.strip()
+
+    # 1. Resend API (HTTPS Port 443)
+    if provider == 'Resend' or api_key.startswith('re_'):
+        if not api_key:
+            return False, "Resend API Key is required when Resend provider is selected."
+        success, err = send_via_resend_api(api_key, smtp_user, sender_name, receiver_email, subject, html_content, plain_text, reply_to=reply_to)
+        if success:
+            logger.info(f"Email '{subject}' successfully sent via Resend HTTPS API to {receiver_email}")
+            return True, None
+        return False, err
+
+    # 2. Brevo API (HTTPS Port 443)
+    if provider == 'Brevo' or api_key.startswith('xkeysib-'):
+        if not api_key:
+            return False, "Brevo API Key is required when Brevo provider is selected."
+        success, err = send_via_brevo_api(api_key, smtp_user, sender_name, receiver_email, subject, html_content, plain_text, reply_to=reply_to)
+        if success:
+            logger.info(f"Email '{subject}' successfully sent via Brevo HTTPS API to {receiver_email}")
+            return True, None
+        return False, err
+
+    # 3. Standard SMTP with IPv4 and Dual-Port Fallback
+    smtp_host = config.smtp_host.strip()
+    smtp_port = config.smtp_port
+    smtp_pass = config.smtp_password.replace(" ", "").strip()
     use_ssl = config.use_ssl
     use_tls = config.use_tls
-    timeout = config.timeout or 15
+    timeout = min(config.timeout or 6, 8)
 
-    # Prepare MIME Message
     msg = MIMEMultipart('alternative')
     msg['Subject'] = subject
     msg['From'] = formataddr((sender_name, smtp_user))
@@ -131,7 +221,6 @@ def send_email_via_config(subject, plain_text, html_content, reply_to=None):
         except smtplib.SMTPAuthenticationError as e:
             err_msg = f"SMTP Authentication Error: {e}"
             logger.error(err_msg)
-            # Authentication failure won't change with a different port
             return False, err_msg
         except Exception as e:
             errors.append(f"{mode}: {e}")

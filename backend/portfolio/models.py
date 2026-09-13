@@ -347,6 +347,24 @@ class WebsiteSettings(models.Model):
 
 
 class EmailServerConfig(models.Model):
+    PROVIDER_CHOICES = [
+        ('SMTP', 'Standard SMTP (Gmail / Custom Mail Server)'),
+        ('Resend', 'Resend API (HTTPS - 100% Free Render Compatible)'),
+        ('Brevo', 'Brevo / Sendinblue API (HTTPS - 100% Free Render Compatible)'),
+    ]
+
+    provider = models.CharField(
+        max_length=50,
+        choices=PROVIDER_CHOICES,
+        default='SMTP',
+        help_text="Choose sending protocol: SMTP for local/VPS or Resend/Brevo API over HTTPS (port 443) which works seamlessly on free cloud hosts like Render"
+    )
+    api_key = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+        help_text="API Key when using Resend (e.g. re_...) or Brevo (e.g. xkeysib-...). Leave blank for standard SMTP."
+    )
     smtp_host = models.CharField(
         max_length=255,
         default="smtp.gmail.com",
