@@ -1,16 +1,27 @@
-# React + Vite
+# Portfolio V3 — Jose Saranish D
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Cloned directly from **Portfolio V2** (preserving the exact layout, colors, fonts, animations, sections, components, and responsiveness) with updated project information, company experience, resume, and documentation.
 
-Currently, two official plugins are available:
+## Updates in V3
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. **Projects (`Frontend/src/components/Projects.jsx`):**
+   - **Jo Electronices** — AI-Assisted Multi-Platform ERP Management System (React, Bootstrap 5, Django REST Framework, PostgreSQL, Flutter, Electron, SQLite)
+   - **Movie Clips** — AI-Assisted Video Processing and Editing Application (React, Vite, Django REST Framework, FFmpeg, SQLite)
+   - **Daily Planner** — AI-Assisted Smart Task Management Application (React, FastAPI, SQLAlchemy, SQLite, Flutter, Capacitor)
 
-## React Compiler
+2. **Work Experience (`Frontend/src/components/About.jsx`):**
+   - **Company:** ZOZWEB SOFTWARES PRIVATE LIMITED (`https://www.zozweb.com/`)
+   - **Position:** Junior Software Developer
+   - **Duration:** April 2026 – Present
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+3. **Updated Resume (`resume/` & `Frontend/public/resume.pdf`):**
+   - `resume/Jose_Saranish_D_Resume.pdf`
+   - `resume/Jose_Saranish_D_Resume.md`
 
-## Expanding the ESLint configuration
+## Local Development
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```powershell
+cd "Portfolio V3/Frontend"
+npm install
+npm run dev
+```

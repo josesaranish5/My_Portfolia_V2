@@ -86,7 +86,7 @@ export default function About() {
     { icon: HiAcademicCap, title: 'B.Tech Graduate', desc: 'Information Technology, Kings Engineering College', stat: 7, suffix: '.9 CGPA' },
     { icon: FaTrophy, title: 'SIH Finalist', desc: 'Smart India Hackathon 2023, National Level', stat: 0, suffix: '' },
     { icon: HiUserGroup, title: 'Team Leader', desc: 'Led 6-member dev & hackathon teams', stat: 6, suffix: '+' },
-    { icon: HiCode, title: 'Full Stack Dev', desc: 'MERN Stack, Python, Java, PHP Yii 2', stat: 2, suffix: ' Projects' },
+    { icon: HiCode, title: 'Full Stack Dev', desc: 'React, Django, FastAPI, PHP Yii2, Flutter', stat: 4, suffix: ' Projects' },
   ];
 
   const stats = (aboutData?.stats && Array.isArray(aboutData.stats) && aboutData.stats.length > 0)
@@ -95,10 +95,17 @@ export default function About() {
 
   const defaultEducation = [
     {
+      institution: 'ZOZWEB SOFTWARES PRIVATE LIMITED (zozweb.com)',
+      degree: 'Junior Software Developer',
+      period: 'April 2026 – Present',
+      grade: 'PHP & Yii2 Framework • Database Optimization • Client Coordination',
+      icon: '💼'
+    },
+    {
       institution: 'Kings Engineering College, Chennai',
       degree: 'B.Tech Information Technology',
       period: '2021 – 2025',
-      grade: 'CGPA: 7.9',
+      grade: 'CGPA: 7.8',
       icon: '🎓'
     },
     {
@@ -122,7 +129,7 @@ export default function About() {
 
   const aboutTitle = aboutData?.about_title || 'Engineering solutions, leading with purpose.';
   const aboutP1 = aboutData?.about_description_p1 || 'I am Jose Saranish D, a passionate Information Technology graduate from Kings Engineering College, Chennai. I enjoy solving real-world problems through technology and developing scalable web applications.';
-  const aboutP2 = aboutData?.about_description_p2 || 'My journey includes leading teams, participating in national-level hackathons, and building healthcare-focused software solutions. I continuously learn new technologies and strive to deliver impactful digital experiences.';
+  const aboutP2 = aboutData?.about_description_p2 || 'Currently working as a Junior Software Developer at ZOZWEB SOFTWARES PRIVATE LIMITED (zozweb.com), developing and maintaining PHP/Yii2 web applications and optimizing databases. I also build cross-platform React, Django, FastAPI, Flutter, and Electron applications using AI-assisted development workflows.';
 
   const textVariants = {
     hidden: { opacity: 0 },

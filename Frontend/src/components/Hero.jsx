@@ -50,7 +50,7 @@ export default function Hero() {
   const firstName = fullName.split(' ')[0] || 'Jose';
   const remainingName = fullName.split(' ').slice(1).join(' ') || 'Saranish D';
   const heroDescription = profileData?.hero_description || 'Passionate Full Stack Developer with experience in web development, team leadership, and building impactful software solutions. Smart India Hackathon Finalist and Team Leader.';
-  const resumeUrl = profileData?.resume_file ? resolveMediaUrl(profileData.resume_file) : (profileData?.resume_download_url || '/resume.pdf');
+  const resumeUrl = '/Jose%20Saranish%20D%20Resume.pdf';
   const primaryCta = profileData?.primary_cta_text || '📄 Download Resume';
   const secondaryCta = profileData?.secondary_cta_text || 'Contact Me →';
   const stackTags = (profileData?.stack_tags && profileData.stack_tags.length > 0)
@@ -173,7 +173,7 @@ export default function Hero() {
           <motion.div variants={textItem} className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
             <motion.a
               href={resumeUrl}
-              download={`${fullName.replace(/\s+/g, '_')}_Resume.pdf`}
+              download="Jose Saranish D Resume.pdf"
               className="px-8 py-4 rounded-full text-center text-white font-bold bg-gradient-primary shadow-[0_4px_20px_rgba(121,44,162,0.5)] cursor-pointer relative overflow-hidden group"
               whileHover={{ scale: 1.04, boxShadow: '0 8px 30px rgba(193,51,131,0.5)' }}
               whileTap={{ scale: 0.97 }}
