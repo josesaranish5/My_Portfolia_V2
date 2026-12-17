@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HiOutlineExternalLink, HiX, HiPlus } from 'react-icons/hi';
-import { FiGithub } from 'react-icons/fi';
 import { fetchProjects } from '../services/api';
 
 export default function Projects() {
@@ -17,6 +16,70 @@ export default function Projects() {
   const defaultProjects = [
     {
       id: 0,
+      title: 'Jo Electronices',
+      subtitle: 'AI-Assisted Multi-Platform ERP Management System',
+      desc: 'A complete multi-platform ERP system built for Jo Electronices using AI-assisted software development workflows. Shares a unified Django REST Framework + PostgreSQL backend across React Web, Flutter Android, and Electron Desktop clients with offline SQLite storage and automatic synchronization.',
+      tags: ['React.js', 'Bootstrap 5', 'Django REST', 'PostgreSQL', 'Flutter', 'Electron', 'SQLite'],
+      features: [
+        'Customer Management & Product/Inventory Management',
+        'Billing, Invoice Generation & WhatsApp PDF Sharing',
+        'Barcode Generation and Scanning (JsBarcode)',
+        'DTH Complaint Management & Income/Expense Tracking',
+        'React Web, Flutter Android & Electron Desktop Applications',
+        'Offline SQLite Database with Automatic Idempotent Synchronization'
+      ],
+      details: {
+        architecture: 'Unified Django 5 + Django REST Framework + PostgreSQL backend with SimpleJWT authentication and OpenAPI documentation. Serves a React 18 + Vite + Bootstrap 5 web app, a Flutter Android app (sqflite offline queue), and an Electron desktop app (sql.js offline queue with 15-second background sync).',
+        learnings: 'Developed using AI coding assistance and AI-assisted development workflows. Engineered idempotent client_tx_id synchronization to prevent duplicate transactions across offline mobile and desktop clients.'
+      },
+      liveLink: '#',
+      githubLink: '#',
+      color: 'from-accent/25 via-primary/15 to-highlight/10'
+    },
+    {
+      id: 1,
+      title: 'Movie Clips',
+      subtitle: 'AI-Assisted Video Processing and Editing Application',
+      desc: 'A full-stack video processing and clip-splitting web application developed using AI-assisted software development workflows. Powered by React.js 18 + Vite and Django 5 + FFmpeg with zero-loss stream copying, interactive crop selection, and role-based access control.',
+      tags: ['React.js', 'Vite', 'Django REST', 'FFmpeg', 'SQLite', 'Chart.js'],
+      features: [
+        'Video Upload, Processing & Video Preview',
+        'Video Cropping & Interactive Crop Area Selection',
+        'Clip Extraction & Video Editing Workflow',
+        'Zero-Loss Stream Copying & Export via FFmpeg',
+        'Role-Based Access Control & Ephemeral Temp Storage'
+      ],
+      details: {
+        architecture: 'React.js 18 + Vite frontend with Axios and Chart.js telemetry, connected to a Django 5 + Django REST Framework + SQLite backend executing FFmpeg stream copying (-c copy) and background worker threads.',
+        learnings: 'Developed using AI coding assistance and AI-assisted development workflows. Designed ephemeral temporary storage (media/temp/<session-uuid>/) with automatic cleanup so large video files never bloat the database.'
+      },
+      liveLink: '#',
+      githubLink: '#',
+      color: 'from-primary/20 via-secondary/10 to-accent/5'
+    },
+    {
+      id: 2,
+      title: 'Daily Planner',
+      subtitle: 'AI-Assisted Smart Task Management Application',
+      desc: 'A cross-platform smart task management and productivity application developed using AI-assisted software development workflows. Combines a FastAPI + SQLAlchemy (SQLite) backend with a React web interface, Capacitor mobile wrapper, and a native Flutter Android app.',
+      tags: ['React.js', 'FastAPI', 'Python', 'SQLAlchemy', 'SQLite', 'Flutter', 'Capacitor'],
+      features: [
+        'Daily Task Management & Calendar-Based Scheduling',
+        'Task Reminders, Push Notifications & Custom Notification Timing',
+        'Smart Productivity Scoring & Previous-Week Task Suggestions',
+        'Native Flutter Android Application & Capacitor Mobile Wrapper',
+        'Offline Task Storage & Automatic Data Synchronization'
+      ],
+      details: {
+        architecture: 'FastAPI async REST API with SQLAlchemy 2.0 ORM and SQLite database, paired with a React + Vite web frontend, Capacitor Android wrapper, and a native Flutter Android application.',
+        learnings: 'Developed using AI coding assistance and AI-assisted development workflows. Implemented offline task persistence, custom notification timing, and multi-format report exports (Excel, CSV, PDF).'
+      },
+      liveLink: 'https://daily-task-scheduler-vqog.onrender.com/',
+      githubLink: '#',
+      color: 'from-secondary/20 via-accent/10 to-highlight/5'
+    },
+    {
+      id: 3,
       title: 'Expense Tracker',
       subtitle: 'Personal Finance & Analytics Platform',
       desc: 'A comprehensive full-stack personal finance and expense management platform with real-time analytics, budgeting systems, unified ledgers, and automated recurring transaction tracking.',
@@ -36,44 +99,6 @@ export default function Projects() {
       liveLink: 'https://expense-tracker-new-12rs.onrender.com/',
       githubLink: 'https://expense-tracker-new-12rs.onrender.com/',
       color: 'from-accent/25 via-primary/15 to-highlight/10'
-    },
-    {
-      id: 1,
-      title: 'Health Bridge',
-      subtitle: 'Healthcare Web Application',
-      desc: 'A comprehensive healthcare coordination platform connecting patients, hospitals, and blood donors across Tamil Nadu. Built to streamline critical medical requests and real-time donor availability.',
-      tags: ['HTML', 'CSS', 'JavaScript', 'Node.js', 'MongoDB'],
-      features: [
-        'Hospital facility & services directory',
-        'Real-time blood donation request board',
-        'SMS/email alert system for matched donors'
-      ],
-      details: {
-        architecture: 'MERN stack model (MongoDB, Express, Node.js) representing a stateless API layout, serving fully responsive native HTML/CSS/JS frontend views.',
-        learnings: 'Formulated custom index-based location-query parameters to filter and return the nearest blood donors based on request postal codes. Solved synchronization issues on the donor dashboard.'
-      },
-      liveLink: '#',
-      githubLink: '#',
-      color: 'from-primary/20 via-secondary/10 to-accent/5'
-    },
-    {
-      id: 2,
-      title: 'Threat Zone Calculator',
-      subtitle: 'Explosion Risk Analyst (SIH 2023)',
-      desc: 'Real-time hazard dispersion calculation system built for oil and gas handling facilities. Simulates gas releases and defines safe exclusion boundaries under meteorological conditions.',
-      tags: ['Python', 'React.js', 'Flask', 'Power BI', 'GIS Maps'],
-      features: [
-        'Blast threshold & dispersion modeling',
-        'Risk contour overlays on active maps',
-        'Integrated safety reports & alerts'
-      ],
-      details: {
-        architecture: 'Python Flask micro-service executing chemical expansion and dispersion scripts, integrated with a React.js client interface mapping zones on Leaflet GIS maps.',
-        learnings: 'Translated heavy mathematical blast equations (overpressure threshold models) into micro-second Python routines. Handled real-time visual rendering of threat envelopes over maps.'
-      },
-      liveLink: '#',
-      githubLink: '#',
-      color: 'from-secondary/20 via-accent/10 to-highlight/5'
     }
   ];
 
@@ -145,18 +170,6 @@ export default function Projects() {
                   
                   {/* Icons Links */}
                   <div className="flex items-center gap-3">
-                    <a
-                      href={proj.githubLink}
-                      target={proj.githubLink.startsWith('http') ? '_blank' : '_self'}
-                      rel="noopener noreferrer"
-                      onClick={(e) => {
-                        if (!proj.githubLink || proj.githubLink === '#') e.preventDefault();
-                      }}
-                      className="p-2.5 rounded-xl bg-white/5 hover:bg-gradient-primary hover:text-white transition-colors duration-200 text-text-secondary border border-white/5 hover:border-transparent cursor-pointer"
-                      title="GitHub Repository"
-                    >
-                      <FiGithub className="w-5 h-5" />
-                    </a>
                     <a
                       href={proj.liveLink}
                       target={proj.liveLink.startsWith('http') ? '_blank' : '_self'}
