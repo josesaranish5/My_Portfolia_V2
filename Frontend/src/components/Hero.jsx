@@ -72,7 +72,7 @@ export default function Hero() {
       if (text === '') { setIsDeleting(false); setLoopNum(loopNum + 1); setTypingSpeed(150); return; }
     }
     setTypingSpeed(isDeleting ? 40 : 80);
-    timer = setTimeout(() => {}, typingSpeed);
+    timer = setTimeout(() => { }, typingSpeed);
     return () => clearTimeout(timer);
   }, [text, isDeleting, loopNum]);
 
